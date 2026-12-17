@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Shop и Provider · Курсовой проект | Вариант 25</title></head>
+<body><header class="top"><div class="shell bar"><span class="brand"><span class="mark"></span>Курсовой проект | Вариант 25</span><nav aria-label="Разделы"><a href="/" aria-current="page">Shop и Provider</a><a href="/analysis.html">Анализ журнала</a></nav></div></header>
+<main class="shell">
+<section class="heading"><h1>Платёжный webhook</h1></section>
+<div class="layout">
+<aside class="stack">
+<section class="card"><h2>Запуск сценария</h2>
+<div class="buttons">
+<button class="primary" type="button" data-run="happy">Штатная оплата</button>
+<button type="button" data-run="repeat">Повторная доставка</button>
+<button type="button" data-run="forged">Поддельное сообщение</button>
+<button type="button" data-run="modified">Изменённое сообщение</button>
+<button type="button" data-run="expired">Просроченное сообщение</button>
+</div></section>
+<section class="card"><h2>Ручные команды</h2>
+<form id="manual">
+<label for="orders">Заказы в этой вкладке</label>
+<select id="orders"><option value="">Новый заказ</option></select>
+<label for="order-input">UUID заказа</label>
+<input id="order-input" name="order_id" type="text" autocomplete="off" spellcheck="false">
+<label for="payment-input">UUID платежа</label>
+<input id="payment-input" name="payment_id" type="text" autocomplete="off" spellcheck="false">
+<label for="event-input">UUID события</label>
+<input id="event-input" name="event_id" type="text" autocomplete="off" spellcheck="false">
+<label for="amount">Сумма заказа, ₽</label>
+<input id="amount" name="amount" type="number" value="5000" min="1" max="1000000" required>
+<label for="step">Действие</label>
+<select id="step" name="step">
+<option value="create">Создать заказ</option><option value="register">Зарегистрировать платёж</option>
+<option value="confirm">Подтвердить оплату</option><option value="deliver">Доставить webhook</option>
+<option value="read">Прочитать заказ</option><option value="fixture">Отправить учебный образец отказа</option>
+<option value="audit">Прочитать аудит</option>
+</select>
+<label for="fixture">Учебный образец</label>
+<select id="fixture"><option value="forged">Подделка</option><option value="modified">Изменённое тело</option><option value="expired">Просрочка</option></select>
+<h3>Предпросмотр запроса</h3><pre id="preview" class="snippet"></pre>
+<button class="primary" type="submit">Отправить</button>
+</form></section>
+</aside>
+<div class="stack">
+<section class="lanes" aria-label="Состояние сервиса">
+<article class="card"><div class="lane-top"><h2>Shop</h2><output class="badge" id="order-status">—</output></div><dl><dt>order_id</dt><dd id="order">—</dd><dt>paid_at</dt><dd id="paid">—</dd></dl></article>
+<article class="card"><div class="lane-top"><h2>Provider</h2><output class="badge" id="payment-status">—</output></div><dl><dt>payment_id</dt><dd id="payment">—</dd><dt>event_id</dt><dd id="event">—</dd></dl></article>
+</section>
+<section class="card terminal"><div class="lane-top"><h2>Журнал обмена</h2><button id="clear" type="button">Очистить</button></div>
+<p id="notice" role="status" class="notice">Выбери сценарий или ручную команду.</p><div id="trace" class="trace" aria-label="Запросы и ответы"></div></section>
+</div>
+</div>
+</main><script src="/scenarios.js" defer></script></body></html>

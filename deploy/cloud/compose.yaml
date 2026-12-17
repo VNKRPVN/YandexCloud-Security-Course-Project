@@ -1,0 +1,54 @@
+name: courseproject-cloud
+
+x-runtime: &runtime
+  image: alpine:3.23
+  network_mode: host
+  user: "65534:65534"
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  app:
+    <<: *runtime
+    env_file: app.env
+    environment:
+      DEMO_SHOW_HMAC_TAGS: "1"
+    volumes:
+      - ./app:/usr/local/bin/app:ro
+      - ./cloud-ca.pem:/opt/course/cloud-ca.pem:ro
+    entrypoint: ["/usr/local/bin/app"]
+
+  panel:
+    <<: *runtime
+    profiles: [panel]
+    env_file: panel.env
+    environment:
+      DEMO_SHOW_ORDER_KEY: "1"
+    working_dir: /data
+    volumes:
+      - ./demo:/usr/local/bin/demo:ro
+      - ./data:/data
+    entrypoint: ["/usr/local/bin/demo", "-web"]
+
+  nginx:
+    profiles: [public]
+    image: nginx:stable-alpine
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ./acme:/var/www/acme:ro
+      - ./certs:/etc/letsencrypt:ro
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+

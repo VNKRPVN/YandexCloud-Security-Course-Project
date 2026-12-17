@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew the course project public IP certificate
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /home/ubuntu/courseproject/renew-certificate.sh
+

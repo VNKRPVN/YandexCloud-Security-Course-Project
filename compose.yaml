@@ -1,0 +1,79 @@
+name: courseproject
+
+x-service: &service
+  depends_on:
+    postgres:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-environment: &environment
+  POSTGRES_HOST: ${POSTGRES_HOST}
+  POSTGRES_PORT: ${POSTGRES_PORT}
+  WEBHOOK_HMAC_KEY_HEX: ${WEBHOOK_HMAC_KEY_HEX:?set WEBHOOK_HMAC_KEY_HEX}
+  PROVIDER_REGISTRATION_TOKEN: ${PROVIDER_REGISTRATION_TOKEN:?set PROVIDER_REGISTRATION_TOKEN}
+  OUTBOUND_HTTP_TIMEOUT: ${OUTBOUND_HTTP_TIMEOUT}
+  LOG_LEVEL: ${LOG_LEVEL}
+  DEMO_TRACE_ENABLED: ${DEMO_TRACE_ENABLED:-0}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      SHOP_DB_NAME: ${SHOP_DB_NAME}
+      SHOP_DB_USER: ${SHOP_DB_USER}
+      SHOP_DB_PASSWORD: ${SHOP_DB_PASSWORD:?set SHOP_DB_PASSWORD}
+      PROVIDER_DB_NAME: ${PROVIDER_DB_NAME}
+      PROVIDER_DB_USER: ${PROVIDER_DB_USER}
+      PROVIDER_DB_PASSWORD: ${PROVIDER_DB_PASSWORD:?set PROVIDER_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  shop:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: shop
+    environment:
+      <<: *environment
+      SHOP_HTTP_ADDR: ${SHOP_HTTP_ADDR}
+      DEMO_SHOW_HMAC_TAGS: ${DEMO_SHOW_HMAC_TAGS:-1}
+      SHOP_DB_NAME: ${SHOP_DB_NAME}
+      SHOP_DB_USER: ${SHOP_DB_USER}
+      SHOP_DB_PASSWORD: ${SHOP_DB_PASSWORD:?set SHOP_DB_PASSWORD}
+      SHOP_ORDERS_TOKEN: ${SHOP_ORDERS_TOKEN:?set SHOP_ORDERS_TOKEN}
+      SHOP_AUDIT_TOKEN: ${SHOP_AUDIT_TOKEN:?set SHOP_AUDIT_TOKEN}
+      PROVIDER_BASE_URL: ${PROVIDER_BASE_URL}
+    ports: ["127.0.0.1:${SHOP_HOST_PORT:-8080}:8080"]
+
+  provider:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: provider
+    environment:
+      <<: *environment
+      PROVIDER_HTTP_ADDR: ${PROVIDER_HTTP_ADDR}
+      PROVIDER_DB_NAME: ${PROVIDER_DB_NAME}
+      PROVIDER_DB_USER: ${PROVIDER_DB_USER}
+      PROVIDER_DB_PASSWORD: ${PROVIDER_DB_PASSWORD:?set PROVIDER_DB_PASSWORD}
+      PROVIDER_OPERATOR_TOKEN: ${PROVIDER_OPERATOR_TOKEN:?set PROVIDER_OPERATOR_TOKEN}
+      SHOP_WEBHOOK_URL: ${SHOP_WEBHOOK_URL}
+    ports: ["127.0.0.1:${PROVIDER_HOST_PORT:-8081}:8080"]
+
+volumes:
+  pgdata:

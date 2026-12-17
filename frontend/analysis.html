@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Анализ журнала · Курсовой проект | Вариант 25</title></head><body><header class="top"><div class="shell bar"><span class="brand"><span class="mark"></span>Курсовой проект | Вариант 25</span><nav aria-label="Разделы"><a href="/">Shop и Provider</a><a href="/analysis.html" aria-current="page">Анализ журнала</a></nav></div></header>
+<main class="shell">
+<section class="heading"><h1>Анализ журнала</h1></section>
+<div class="layout analytics">
+<div class="stack">
+<section class="card"><h2>Запрос к помощнику</h2>
+<form id="ask">
+<textarea id="question" aria-label="Вопрос помощнику" maxlength="500" rows="4" required>Почему магазин отклонил последние уведомления и что проверить?</textarea>
+<button class="primary" type="submit">Проанализировать</button></form>
+<p id="analysis-status" class="notice" role="status"></p></section>
+<section class="card"><h2>Ответ</h2><p id="summary">Задай вопрос, чтобы получить объяснение.</p><ul id="recommendations"></ul><details id="used-records" class="evidence" hidden><summary id="used-records-label">Записи из ответа</summary><ul id="used-records-list"></ul></details><p class="notice" id="analysis-id"></p></section>
+</div>
+<section class="card"><div class="lane-top"><h2>Отклонённые сообщения</h2><button id="refresh" type="button">Обновить</button></div>
+<div class="table-scroll"><table><thead><tr><th>Принято</th><th>Причина</th><th>request_id</th></tr></thead><tbody id="records"></tbody></table></div>
+</section>
+</div></main><script src="/analysis.js" defer></script></body></html>
